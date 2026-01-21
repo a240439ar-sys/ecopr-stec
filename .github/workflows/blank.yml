@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ecoprèstec — Apple Design Experience Pro</title>
+    
+    <!-- Biblioteques -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <style>
+        :root {
+            --apple-bg: #ffffff;
+            --apple-text: #1d1d1f;
+            --apple-gray: #f5f5f7;
+            --brand-lila: #af52de;
+            --brand-lila-dark: #8e44ad;
+            --apple-blue: #0066cc;
+            --apple-subtext: #86868b;
+            --glass: rgba(255, 255, 255, 0.85);
+            --danger: #ff3b30;
+            --transition: all 0.8s cubic-bezier(0.28, 0.11, 0.32, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif; }
+        body { background: var(--apple-bg); color: var(--apple-text); overflow-x: hidden; scroll-behavior: smooth; }
+
+        /* NAVEGACIÓ */
+        nav {
+            position: fixed; top: 0; width: 100%; height: 48px;
+            background: var(--glass); backdrop-filter: saturate(180%) blur(20px);
+            z-index: 9999; border-bottom: 0.5px solid rgba(0,0,0,0.1);
+            display: flex; justify-content: center;
+        }
+        .nav-content { width: 100%; max-width: 1024px; display: flex; justify-content: space-around; align-items: center; padding: 0 20px; }
+        .nav-content a { color: var(--apple-text); text-decoration: none; font-size: 12px; opacity: 0.8; transition: 0.3s; }
+        .nav-content a:hover { opacity: 1; color: var(--brand-lila); }
+        .logo-pro { font-weight: 600; font-size: 18px !important; color: var(--brand-lila) !important; opacity: 1 !important; }
+
+        /* HERO */
+        .hero {
+            height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; background: #fff; padding: 20px;
+        }
+        .hero h1 { font-size: clamp(50px, 10vw, 90px); font-weight: 600; letter-spacing: -4px; line-height: 1; }
+        .hero h1 span { display: block; color: var(--brand-lila); }
+        .hero p { font-size: clamp(20px, 4vw, 26px); color: var(--apple-subtext); margin: 30px 0; max-width: 800px; }
+        
+        .btn-primary { 
+            background: var(--brand-lila); color: white; padding: 18px 36px; border-radius: 980px; 
+            text-decoration: none; font-weight: 500; font-size: 18px; transition: var(--transition); border: none; cursor: pointer;
+        }
+        .btn-primary:hover { transform: scale(1.05); background: var(--brand-lila-dark); }
+
+        /* VISIÓ I COMPROMÍS */
+        .section-padding { padding: 120px 20px; max-width: 1100px; margin: 0 auto; }
+        .grid-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+        .story-image { width: 100%; height: 600px; border-radius: 30px; object-fit: cover; box-shadow: 0 30px 60px rgba(0,0,0,0.1); }
+        h2 { font-size: 56px; font-weight: 600; letter-spacing: -2px; line-height: 1.1; margin-bottom: 20px; }
+        .commitment-card { background: var(--apple-gray); padding: 40px; border-radius: 30px; margin-top: 30px; }
+        .commitment-card i { color: var(--brand-lila); font-size: 30px; margin-bottom: 20px; }
+
+        /* CATÀLEG */
+        .catalog-shelf { display: flex; overflow-x: auto; gap: 30px; padding: 40px; scrollbar-width: none; }
+        .catalog-shelf::-webkit-scrollbar { display: none; }
+        .product-card { 
+            min-width: 350px; background: var(--apple-gray); border-radius: 30px; padding: 30px; 
+            transition: var(--transition); cursor: pointer; text-align: center;
+        }
+        .product-card:hover { transform: scale(1.02); background: #fff; box-shadow: 0 20px 40px rgba(0,0,0,0.05); }
+        .product-card img { width: 100%; height: 250px; object-fit: contain; mix-blend-mode: multiply; margin-bottom: 20px; }
+
+        /* SEGUIMENT DE COMANDA */
+        .search-section { background: var(--apple-gray); padding: 100px 20px; text-align: center; }
+        .search-bar { max-width: 600px; margin: 40px auto; position: relative; }
+        .search-bar input { width: 100%; padding: 22px 30px; border-radius: 20px; border: 1px solid #d2d2d7; font-size: 18px; outline: none; }
+        .search-bar button { position: absolute; right: 10px; top: 10px; background: var(--brand-lila); color: white; border: none; padding: 12px 25px; border-radius: 12px; cursor: pointer; }
+        #trackResult { display: none; margin-top: 40px; background: white; padding: 40px; border-radius: 30px; text-align: left; max-width: 700px; margin: 40px auto; animation: fadeIn 0.5s; }
+
+        /* COMENTARIS */
+        .comments-section { padding: 100px 20px; text-align: center; background: #fff; }
+        .comment-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; margin-top: 50px; }
+        .comment-card { background: var(--apple-gray); padding: 30px; border-radius: 25px; text-align: left; transition: 0.3s; }
+        .comment-card:hover { transform: translateY(-5px); }
+        .comment-card i { color: #ff9500; font-size: 14px; margin-bottom: 10px; }
+        .comment-author { display: flex; align-items: center; gap: 15px; margin-top: 20px; }
+        .comment-author img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+
+        /* MAPA */
+        .map-container { display: grid; grid-template-columns: 1fr 2.5fr; background: var(--apple-gray); border-radius: 40px; overflow: hidden; margin-top: 60px; height: 550px; }
+        .address-list { background: #fff; padding: 40px; overflow-y: auto; }
+        .address-item { padding: 20px 0; border-bottom: 1px solid #eee; cursor: pointer; transition: 0.3s; }
+        .address-item:hover { color: var(--brand-lila); padding-left: 10px; }
+        #map { width: 100%; height: 100%; z-index: 1; }
+
+        /* RESERVA */
+        .reserve-section { padding: 120px 20px; background: #fff; }
+        .reserve-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 60px; }
+        .form-group { margin-bottom: 25px; }
+        .form-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 10px; color: var(--apple-subtext); }
+        input, select, textarea { width: 100%; padding: 16px; border-radius: 14px; border: 1px solid #d2d2d7; font-size: 16px; outline: none; transition: 0.3s; }
+        .delivery-hidden { display: none; margin-top: 20px; animation: fadeIn 0.5s; }
+
+        /* CARNET DE SOCI */
+        .membership-dark { background: #000; color: #fff; border-radius: 50px; padding: 100px 40px; text-align: center; margin: 40px 20px; }
+        .card-visual { 
+            width: 380px; height: 220px; background: linear-gradient(135deg, var(--brand-lila) 0%, #622774 100%); 
+            border-radius: 22px; margin: 50px auto; padding: 35px; text-align: left;
+            box-shadow: 0 0 60px rgba(175, 82, 222, 0.4); display: flex; flex-direction: column; justify-content: space-between;
+        }
+
+        /* SANCIONS */
+        .sancio-box { background: #fff1f0; border: 1px solid #ffa39e; padding: 30px; border-radius: 25px; margin-top: 30px; }
+        .sancio-box h4 { color: var(--danger); margin-bottom: 15px; font-size: 20px; }
+
+        /* ANIMACIONS */
+        .reveal { opacity: 0; transform: translateY(50px); transition: var(--transition); }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        footer { background: var(--apple-gray); padding: 100px 20px; text-align: center; font-size: 13px; color: var(--apple-subtext); }
+
+        @media (max-width: 850px) { .grid-2col, .map-container, .reserve-grid { grid-template-columns: 1fr; height: auto; } .card-visual { width: 100%; } }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="nav-content">
+            <a href="#" class="logo-pro"><i class="fa-solid fa-leaf"></i> Ecoprèstec</a>
+            <a href="#historia">Visió</a>
+            <a href="#cataleg">Productes</a>
+            <a href="#seguiment">Seguiment</a>
+            <a href="#comentaris">Opinions</a>
+            <a href="#reserva">Reservar</a>
+            <a href="#punts">Punts</a>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+        <h1 class="reveal">Ecoprèstec. <span>Menys és més.</span></h1>
+        <p class="reveal">Accedeix a les millors eines, tecnologia i aventura sense la necessitat de posseir-les. Dissenyat per a una Barcelona circular.</p>
+        <div class="reveal">
+            <a href="#cataleg" class="btn-primary">Explora el catàleg</a>
+        </div>
+    </section>
+
+    <!-- EMPRESA I COMPROMÍS -->
+    <section id="historia" class="section-padding">
+        <div class="grid-2col reveal">
+            <img src="https://gacetamedica.com/wp-content/uploads/2021/01/GettyImages-859765108-1024x726.jpg" class="story-image" alt="Compromís">
+            <div>
+                <span style="color: var(--brand-lila); font-weight: 600; font-size: 14px; text-transform: uppercase;">La nostra missió</span>
+                <h2>El teu armari comunitari.</h2>
+                <p style="font-size: 21px; margin: 20px 0; line-height: 1.4;">Ecoprèstec no és una empresa de lloguer, és un compromís amb el futur. Hem creat un sistema on els objectes tenen una vida infinita gràcies a la cura de tots.</p>
+                <div class="commitment-card">
+                    <i class="fa-solid fa-earth-europe"></i>
+                    <h3 style="margin-bottom: 10px;">Compromís Residu Zero</h3>
+                    <p style="color: var(--apple-subtext);">Cada préstec estalvia una mitjana de 15kg de CO2. Som una B-Corp certificada que aposta per l'economia de proximitat.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CATÀLEG -->
+    <section id="cataleg" class="section-padding" style="max-width: 100%; padding-left: 0; padding-right: 0;">
+        <div class="section-padding" style="padding-top: 0; padding-bottom: 40px;">
+            <h2 class="reveal">Disseny de gamma alta.<br>Disponible per a tu.</h2>
+        </div>
+        <div class="catalog-shelf reveal">
+            <div class="product-card" onclick="selectItem('Projector Sony 4K Cinema')">
+                <img src="https://www.proyectoresok.com/1015500pr1.jpg" alt="Projector">
+                <h3>Projector Sony 4K</h3>
+                <p style="color: var(--brand-lila)">Disponible avui</p>
+            </div>
+            <div class="product-card" onclick="selectItem('Trepant Professional Bosch')">
+                <img src="https://images.unsplash.com/photo-1504148455328-c376907d081c?w=500" alt="Eines">
+                <h3>Trepant Bosch Pro</h3>
+                <p style="color: var(--brand-lila)">Disponible avui</p>
+            </div>
+            <div class="product-card" onclick="selectItem('Tenda Acampada Premium')">
+                <img src="https://images.unsplash.com/photo-1501555088652-021faa106b9b?w=500" alt="Acampada">
+                <h3>Set Acampada TNF</h3>
+                <p style="color: var(--apple-subtext)">Reservat</p>
+            </div>
+            <div class="product-card" onclick="selectItem('E-Bike VanMoof')">
+                <img src="https://vmn-bike-eu.imgix.net/uploads/2021/10/Bike-Europe-VanMoof-V-1.jpg?auto=compress%2Cformat&q=50" alt="Bici">
+                <h3>E-Bike VanMoof</h3>
+                <p style="color: var(--brand-lila)">Disponible avui</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SEGUIMENT -->
+    <section id="seguiment" class="search-section">
+        <h2 class="reveal">Seguiment en temps real.</h2>
+        <div class="search-bar reveal">
+            <input type="text" id="orderID" placeholder="Codi de comanda (Ex: ECO-88)">
+            <button onclick="trackOrder()">Buscar</button>
+        </div>
+        <div id="trackResult" class="reveal">
+            <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #eee; padding-bottom: 20px; margin-bottom: 20px;">
+                <h3 id="orderNameDisp">Comanda #ECO-XX</h3>
+                <span style="color: var(--brand-lila); font-weight: 600;">EN CAMÍ</span>
+            </div>
+            <p><i class="fa-solid fa-bicycle"></i> L'Ecomissatger Jordi arribarà en 12 minuts a la teva adreça.</p>
+        </div>
+    </section>
+
+    <!-- COMENTARIS USUARIS -->
+    <section id="comentaris" class="comments-section section-padding">
+        <h2 class="reveal">Què en diu la comunitat.</h2>
+        <div class="comment-grid">
+            <div class="comment-card reveal">
+                <div class="stars">
+                    <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                </div>
+                <p>"Increïble servei. Vaig llogar una trepant elèctrica i en 1 hora la tenia a casa gràcies a l'ecomissatger. Molt millor que comprar-ne una!"</p>
+                <div class="comment-author">
+                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100" alt="User">
+                    <div>
+                        <p style="font-weight: 600;">Joan Marc</p>
+                        <p style="font-size: 12px; color: var(--apple-subtext);">Membre des de 2023</p>
+                    </div>
+                </div>
+            </div>
+            <div class="comment-card reveal">
+                <div class="stars">
+                    <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                </div>
+                <p>"La qualitat del material és de gamma alta. He fet servir el projector 4K per a un aniversari i la nit va ser espectacular. Repetiré!"</p>
+                <div class="comment-author">
+                    <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100" alt="User">
+                    <div>
+                        <p style="font-weight: 600;">Marta Vilalta</p>
+                        <p style="font-size: 12px; color: var(--apple-subtext);">Membre des de 2022</p>
+                    </div>
+                </div>
+            </div>
+            <div class="comment-card reveal">
+                <div class="stars">
+                    <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i>
+                </div>
+                <p>"M'encanta el concepte de compartir objectes al barri. L'atenció a la Store de Gràcia és excel·lent i els preus molt assequibles."</p>
+                <div class="comment-author">
+                    <img src="https://images.unsplash.com/photo-1599566150163-29194dcaad36?w=100" alt="User">
+                    <div>
+                        <p style="font-weight: 600;">Sergi Ramos</p>
+                        <p style="font-size: 12px; color: var(--apple-subtext);">Membre des de 2024</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PUNTS DE RECOLLIDA -->
+    <section id="punts" class="section-padding">
+        <h2 class="reveal">On som.</h2>
+        <div class="map-container reveal">
+            <div class="address-list">
+                <div class="address-item" onclick="focusMap(41.4029, 2.1594)">
+                    <h4 style="font-weight: 700;">Store Gràcia Central</h4>
+                    <p>Carrer de la Sostenibilitat, 42</p>
+                    <p style="font-size: 12px; margin-top: 5px; color: var(--apple-subtext);">BOTIGA PRINCIPAL</p>
+                </div>
+                <div class="address-item" onclick="focusMap(41.3949, 2.1979)">
+                    <h4>Hub Poblenou</h4>
+                    <p>C/ Sancho de Ávila, 105</p>
+                </div>
+                <div class="address-item" onclick="focusMap(41.3809, 2.1415)">
+                    <h4>Hub Sants</h4>
+                    <p>C/ Numància, 12</p>
+                </div>
+            </div>
+            <div id="map"></div>
+        </div>
+    </section>
+
+    <!-- CARNET SOCI -->
+    <section id="soci" class="membership-dark reveal">
+        <h2>El teu Carnet Ecoprèstec.</h2>
+        <div style="margin: 30px 0;">
+            <input type="text" id="userName" placeholder="Escriu el teu nom" oninput="updateCard()" style="width: 280px; background: #222; border: none; color: #fff; padding: 12px; border-radius: 12px; outline: none;">
+        </div>
+        <div class="card-visual">
+            <div style="display: flex; justify-content: space-between;">
+                <span style="font-weight: 700;"><i class="fa-solid fa-leaf"></i> Ecoprèstec</span>
+                <span style="font-size: 10px; opacity: 0.6;">MEMBER PRO</span>
+            </div>
+            <h3 id="cardName" style="font-size: 24px; text-transform: uppercase; letter-spacing: 2px;">NOM COGNOM</h3>
+            <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+                <span style="font-family: monospace; font-size: 12px;">ID: 2024-8892</span>
+                <i class="fa-solid fa-nfc-symbol"></i>
+            </div>
+        </div>
+        <button class="btn-primary" style="margin-top: 20px;" onclick="alert('Connectant amb Apple Pay...')">Pagar Subscripció (9,99€/mes)</button>
+    </section>
+
+    <!-- RESERVA -->
+    <section id="reserva" class="reserve-section section-padding">
+        <div class="reserve-grid">
+            <div class="reveal">
+                <h2>Reserva el teu préstec.</h2>
+                <div class="form-group" style="margin-top: 40px;">
+                    <label>Quin objecte vols?</label>
+                    <input type="text" id="itemRes" placeholder="Ex: Projector Sony">
+                </div>
+                <div class="form-group">
+                    <label>Email de confirmació</label>
+                    <input type="email" id="emailRes" placeholder="nom@exemple.com">
+                </div>
+                <div class="form-group">
+                    <label>Durada del préstec</label>
+                    <select id="durationRes">
+                        <option value="1">1 Dia (Express)</option>
+                        <option value="3">3 Dies (Cap de setmana)</option>
+                        <option value="7">7 Dies (Setmana completa)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Mètode d'entrega</label>
+                    <select id="deliveryMethod" onchange="toggleDelivery()">
+                        <option value="pickup">Recollida en Store (Gratis)</option>
+                        <option value="courier">Ecomissatger a domicili (+4.99€)</option>
+                    </select>
+                </div>
+                <div id="addressField" class="form-group delivery-hidden">
+                    <label>Adreça d'entrega completa</label>
+                    <textarea placeholder="Carrer, número, pis, porta i CP..." rows="3"></textarea>
+                </div>
+                <button class="btn-primary" style="width: 100%;" onclick="confirmBooking()">Confirmar Reserva</button>
+            </div>
+
+            <div class="reveal">
+                <div class="sancio-box">
+                    <h4><i class="fa-solid fa-triangle-exclamation"></i> Compromís de cura</h4>
+                    <p style="font-size: 14px; margin-bottom: 20px; color: #444;">Ets responsable de l'objecte. Si s'avaria per mal ús o es perd, s'aplicaran les següents sancions:</p>
+                    <ul style="font-size: 13px; color: #444; padding-left: 20px;">
+                        <li style="margin-bottom: 10px;"><b>Dany parcial:</b> Des de 50€ de reparació.</li>
+                        <li style="margin-bottom: 10px;"><b>Trencament total / Pèrdua:</b> Valor total reposició.</li>
+                        <li style="margin-bottom: 10px;"><b>Retràs devolució:</b> 15€ / dia de penalització.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>Copyright © 2024 Ecoprèstec S.L. Barcelona, Catalunya.<br>Compromís amb l'economia circular i el residu zero.</p>
+    </footer>
+
+    <script>
+        // ANIMACIONS REVEAL
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('active');
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // MAPA LEAFLET
+        var map = L.map('map').setView([41.395, 2.17], 13);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png').addTo(map);
+        
+        var lilaIcon = L.divIcon({
+            className: 'custom-icon',
+            html: "<div style='background: #af52de; width:12px; height:12px; border-radius:50%; border:2px solid #fff; box-shadow: 0 0 10px rgba(0,0,0,0.2);'></div>",
+            iconSize: [12, 12]
+        });
+
+        const locs = [
+            {name: "Store Gràcia (Principal)", coords: [41.4029, 2.1594]},
+            {name: "Hub Poblenou", coords: [41.3949, 2.1979]},
+            {name: "Hub Sants", coords: [41.3809, 2.1415]}
+        ];
+        locs.forEach(l => L.marker(l.coords, {icon: lilaIcon}).addTo(map).bindPopup(l.name));
+        function focusMap(la, lo) { map.flyTo([la, lo], 15); }
+
+        // FUNCIONALITATS
+        function updateCard() {
+            document.getElementById('cardName').innerText = document.getElementById('userName').value.toUpperCase() || "NOM COGNOM";
+        }
+
+        function trackOrder() {
+            const id = document.getElementById('orderID').value;
+            if(!id) return alert("Escriu el codi de comanda");
+            document.getElementById('orderNameDisp').innerText = "Comanda #" + id.toUpperCase();
+            document.getElementById('trackResult').style.display = "block";
+        }
+
+        function selectItem(name) {
+            document.getElementById('itemRes').value = name;
+            document.getElementById('reserva').scrollIntoView({behavior: 'smooth'});
+        }
+
+        function toggleDelivery() {
+            const isCourier = document.getElementById('deliveryMethod').value === 'courier';
+            document.getElementById('addressField').style.display = isCourier ? 'block' : 'none';
+        }
+
+        function confirmBooking() {
+            const email = document.getElementById('emailRes').value;
+            if(!email) return alert("Escriu el teu correu electrònic");
+            alert(`Reserva realitzada! Rebràs la confirmació a ${email}. Gràcies pel teu compromís circular.`);
+        }
+    </script>
+</body>
+</html>
+        run: |
+          echo Add other actions to build,
+          echo test, and deploy your project.
